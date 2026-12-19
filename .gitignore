@@ -1,5 +1,9 @@
 data/*
 !data/temperature.csv
+!data/pressure.csv
+!data/humidity.csv
+!data/wind_speed.csv
+!data/wind_direction.csv
 
 .venv/
 __pycache__/

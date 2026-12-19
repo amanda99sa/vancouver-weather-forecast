@@ -5,8 +5,15 @@ import joblib
 import shap
 import matplotlib.pyplot as plt
 
+import sys
 from pathlib import Path
-from EDA import X, y, df_temp
+
+ROOT = Path(__file__).resolve().parent.parent
+
+sys.path.insert(0, str(ROOT))
+
+from EDA import prepare_data
+from model_comparison import split_data
 from sklearn.model_selection import train_test_split
 from sklearn.metrics import mean_squared_error
 
@@ -46,9 +53,15 @@ model = joblib.load(model_path)
 
 # Chronological test split
 
-_, X_test, _, y_test = train_test_split(
-    X, y, test_size=0.2, shuffle=False
-)
+# Prepare data using the final model pipeline
+
+X, y = prepare_data(horizon=24)
+
+X = X[model.feature_name_]
+
+# Chronological test split
+
+_, X_test, _, y_test = split_data(X, y)
 
 
 # Prediction
@@ -94,16 +107,18 @@ st.divider()
 # Prepare results
 
 results = pd.DataFrame({
-    "Forecast time": df_temp.loc[
-        X_test.index, "target_datetime"
-    ].to_numpy(),
+    "Forecast time": (
+        X_test.index + pd.Timedelta(hours=24)
+    ).to_numpy(),
 
     "Actual": y_test.to_numpy() - 273.15,
     "LightGBM": y_pred.to_numpy() - 273.15,
     "Baseline": y_baseline.to_numpy() - 273.15
 })
 
-results["Residual"] = results["Actual"] - results["LightGBM"]
+results["Residual"] = (
+    results["Actual"] - results["LightGBM"]
+)
 
 
 # Navigation tabs
