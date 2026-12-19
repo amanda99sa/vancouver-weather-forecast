@@ -1,4 +1,8 @@
-data/
+data/*
+!data/temperature.csv
+
 .venv/
 __pycache__/
+
 *.pkl
+!scripts/lightgbm_model_temp_change.pkl

@@ -1,0 +1,6 @@
+[theme]
+base = "dark"
+baseFontSize = 19
+headingFontSizes = ["40px", "30px", "25px"]
+primaryColor = "#38BDF8"
+font = "sans serif"
