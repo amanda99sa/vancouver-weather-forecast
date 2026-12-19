@@ -53,3 +53,19 @@ Optional: run `python horizons.py` to compare 6, 12, 24 and 48 hours. This exper
 At 6 and 12 hours, persistence compares different times of day. The three-day average at the target hour is a stronger reference: about 2.54 K RMSE at both leads, compared with 1.60 K and 1.94 K for LightGBM.
 
 To reproduce the uncertainty interval from the included predictions, run `python bootstrap.py`.
+
+## Dataset Source and License
+
+The weather data was obtained from OpenWeatherMap
+and published by David Beniaguev on Kaggle:
+
+[Historical Hourly Weather Data 2012–2017](https://www.kaggle.com/datasets/selfishgene/historical-hourly-weather-data)
+
+The included temperature dataset is a subset
+containing the timestamp and Vancouver temperature columns.
+
+Database license:
+[ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)
+
+Database contents license:
+[DbCL 1.0](https://opendatacommons.org/licenses/dbcl/1-0/)
