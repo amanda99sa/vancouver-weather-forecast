@@ -25,6 +25,14 @@ st.set_page_config(
     layout="wide"
 )
 
+st.markdown("""
+<style>
+    div[data-testid="stTabs"] button p {
+        font-size: 18px !important;
+        font-weight: 500 !important;
+    }
+</style>
+""", unsafe_allow_html=True)
 st.title("Vancouver Temperature Forecast")
 
 st.markdown("""
@@ -124,10 +132,10 @@ results["Residual"] = (
 # Navigation tabs
 
 tab1, tab2, tab3, tab4 = st.tabs([
-    "Forecast Explorer",
-    "Error Analysis",
-    "Explainable AI",
-    "Methodology"
+    "Temperature Forecast",
+    "Model Performance",
+    "Model Insights",
+    "Data & Methodology"
 ])
 
 
