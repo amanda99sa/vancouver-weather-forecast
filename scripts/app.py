@@ -36,8 +36,9 @@ st.markdown("""
 st.title("Vancouver Temperature Forecast")
 
 st.markdown("""
-This project explores machine learning for 24-hour
-temperature forecasting in Vancouver using historical
+
+In this project I developed an ML-model for 24-hour
+temperature forecasting in Vancover by employing historical
 hourly weather observations.
 
 A LightGBM regression model predicts the temperature
@@ -216,7 +217,7 @@ with tab2:
     st.subheader("Prediction Error Analysis")
 
     st.write("""
-    The residual distribution provides insight into
+    The residual distribution illustrates insight into
     prediction accuracy and potential systematic bias
     across the test dataset.
     """)
@@ -225,7 +226,7 @@ with tab2:
         results,
         x="Residual",
         nbins=50,
-        color_discrete_sequence=["#38BDF8"],
+        color_discrete_sequence=["#120441"],
         labels={"Residual": "Prediction Error (°C)"}
     )
 
@@ -270,10 +271,10 @@ with tab3:
     st.subheader("Feature Importance")
 
     st.write("""
-    Feature importance is calculated using the total
+    Feature importance is calculated with the total
     gain of each feature across the LightGBM decision
     trees. The values are normalized to percentages
-    for easier comparison.
+    for simpler comparison.
     """)
 
     importance = pd.DataFrame({
@@ -319,27 +320,35 @@ with tab3:
         ),
         yaxis=dict(tickfont=dict(size=15))
     )
+    
+    fig.update_layout(height=750)
+
+    fig.update_yaxes(
+        tickmode="linear",
+        dtick=1
+    )
 
     st.plotly_chart(fig_importance)
+    fig.update_yaxes(tickfont=dict(size=14))
 
     st.markdown("""
-    **Key findings**
+    The current temperature contributes the most to the total gain 
+    (17.2%), followed by atmospheric pressure (10.0%). 
+    Rolling temperature statistics, such as the 24-hour maximum 
+    and standard deviation, also contribute considerably.
 
-    The current temperature is the most influential
-    feature, followed by the month and the 24-hour
-    rolling temperature average. This suggests that
-    the model relies primarily on current weather
-    conditions, seasonal patterns and recent
-    temperature history.
+    This suggests that the model relies primarily on current 
+    weather conditions and recent temperature history, while 
+    also capturing seasonal patterns.
 
-    Individual temperature lags contribute less to
-    the total gain, potentially due to overlapping
-    information between correlated temperature features.
+    Individual temperature lags contribute less to the total gain, 
+    possibly due to overlapping information among correlated 
+    temperature features.
     """)
 
     st.divider()
 
-    st.subheader("Individual Forecast Explanation")
+    st.subheader("Forecast Breakdown")
 
     st.write("""
     SHAP (SHapley Additive exPlanations) values
@@ -437,7 +446,7 @@ with tab3:
           predicted temperature change.
 
         Feature contributions are expressed
-        in Kelvin.
+        in Kelvin [K].
 
         SHAP explains the predicted temperature
         change rather than the absolute
@@ -448,7 +457,7 @@ with tab3:
 
 
 # ==================================================
-# TAB 4: METHODOLOGY
+# TAB 4: DATA & METHODOLOGY
 # ==================================================
 
 with tab4:
@@ -458,57 +467,65 @@ with tab4:
     st.markdown("""
     ### Data
 
-    Historical hourly temperature observations
-    from Vancouver are used to develop and evaluate
-    the forecasting model.
+    Historical hourly weather observations from Vancouver
+    are used to develop and evaluate the forecasting model.
+
+    The dataset includes temperature, atmospheric pressure,
+    humidity, wind speed and wind direction.
 
     ### Feature Engineering
 
-    Eight input features capture current temperature,
-    historical temperature values, rolling averages,
-    short-term changes and temporal patterns.
+    The model combines 22 input features representing
+    current weather conditions, historical observations,
+    rolling temperature statistics, short-term weather
+    changes and temporal patterns.
     """)
 
     feature_description = pd.DataFrame({
-        "Feature": [
-            "t_now",
-            "t_lag_1h",
-            "t_lag_24h",
-            "t_hour",
-            "t_month",
-            "t_change_1h",
-            "t_mean_24h",
-            "t_mean_same_hour_3d"
+        "Feature Group": [
+            "Current temperature",
+            "Temperature lags",
+            "Rolling temperature statistics",
+            "Temperature changes",
+            "Atmospheric pressure",
+            "Humidity",
+            "Wind",
+            "Temporal features"
         ],
         "Description": [
-            "Current temperature",
-            "Temperature one hour ago",
-            "Temperature 24 hours ago",
-            "Hour of the day",
-            "Month of the year",
-            "Temperature change over the past hour",
-            "Mean temperature over the past 24 hours",
-            "Mean temperature at the same hour today and on the previous two days"
+            "Temperature at the time of prediction",
+            "Historical temperature observations",
+            "Recent temperature averages, extremes and variability",
+            "Short-term temperature fluctuations",
+            "Current atmospheric pressure and recent pressure changes",
+            "Current humidity conditions",
+            "Wind speed and directional information",
+            "Daily and seasonal patterns"
         ]
     })
 
     st.dataframe(
         feature_description,
-        hide_index=True
+        hide_index=True,
+        use_container_width=True
     )
 
     st.markdown("""
     ### Model
 
-    LightGBM regression is used to predict the
-    temperature change over a 24-hour horizon.
+    A LightGBM regression model is trained to predict
+    the temperature change over the next 24 hours.
 
-    The predicted change is added to the current
+    Instead of predicting the future temperature directly,
+    the model estimates the difference between the current
+    and future temperature.
+
+    The predicted change is then added to the current
     temperature to obtain the final forecast.
     """)
 
     st.latex(
-        r"T_{t+24} = T_t + \widehat{\Delta T}_{24h}"
+        r"\hat{T}_{t+24} = T_t + \widehat{\Delta T}_{24h}"
     )
 
     st.markdown("""
@@ -518,13 +535,19 @@ with tab4:
     80% training and 20% testing data.
 
     The final 24 training samples are excluded
-    during model training to prevent target
-    leakage across the split.
+    to prevent target leakage across the split.
 
-    ### Baseline
+    Model performance is evaluated on unseen
+    observations from the held-out test period.
 
-    The persistence baseline assumes that the
-    temperature in 24 hours remains unchanged.
+    ### Baselines
+
+    The LightGBM model is evaluated against simple
+    baseline forecasting methods to determine whether
+    it provides an improvement over conventional approaches.
+
+    The persistence baseline assumes that the temperature
+    remains unchanged over the next 24 hours.
     """)
 
     st.latex(r"\hat{T}_{t+24} = T_t")
@@ -534,6 +557,12 @@ with tab4:
 
     Model performance is measured using Root
     Mean Squared Error (RMSE).
+
+    RMSE measures the difference between predicted
+    and observed temperatures, with larger prediction
+    errors receiving greater weight.
+
+    Lower RMSE values indicate better predictive performance.
     """)
 
     st.latex(
@@ -546,21 +575,21 @@ with tab4:
     st.subheader("Model Limitations")
 
     st.markdown("""
-    - The model uses historical temperature data
-      and temporal features only.
+    - The model is trained on historical weather observations
+      from Vancouver and may not generalize to other locations.
 
-    - External meteorological factors such as
-      pressure, humidity and wind are not included.
+    - Future meteorological observations are not available
+      at the time of prediction.
 
-    - Extreme temperature changes may be difficult
-      to predict.
+    - Sudden and extreme temperature changes may be
+      difficult to predict.
 
-    - Correlated features can affect the
-      interpretation of feature importance.
+    - Correlated features can affect the interpretation
+      of feature importance.
 
     - Feature importance and SHAP describe model
       behavior rather than causal relationships.
 
-    - This dashboard demonstrates historical
-      forecasts rather than live weather predictions.
+    - This dashboard demonstrates historical forecasts
+      rather than live weather predictions.
     """)
