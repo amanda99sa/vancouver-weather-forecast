@@ -37,7 +37,7 @@ st.title("Vancouver Temperature Forecast")
 
 st.markdown("""
 
-In this project I developed an ML-model for 24-hour
+In this project I developed a ML-model for 24-hour
 temperature forecasting in Vancover by employing historical
 hourly weather observations.
 
